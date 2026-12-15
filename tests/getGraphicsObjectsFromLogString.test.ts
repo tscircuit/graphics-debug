@@ -68,6 +68,19 @@ describe("getGraphicsObjectsFromLogString", () => {
     expect(getGraphicsObjectsFromLogString(logString)).toEqual(expected)
   })
 
+  test("should parse relaxed JSON after a :graphics marker", () => {
+    // The README CLI example: unquoted keys after the marker.
+    const logString = `:graphics { points: [{x: 0, y: 0, label: "hello world" }], title: "test graphic" } }`
+    const expected: GraphicsObject[] = [
+      {
+        points: [{ x: 0, y: 0, label: "hello world" }],
+        title: "test graphic",
+      },
+    ]
+
+    expect(getGraphicsObjectsFromLogString(logString)).toEqual(expected)
+  })
+
   test("should handle text before the graphics object", () => {
     const logString = `Debug [2024-01-01 12:00:00] Some logging text here
       and more text {graphics: {points: [{x: 1, y: 2}], title: "test"}}`
