@@ -17,13 +17,15 @@ export function getGraphicsObjectsFromLogString(
   if (!matches) return results
 
   for (const match of matches) {
+    // Extract just the JSON part if it's a debug line, before either parse
+    // attempt: the relaxed-JSON fallback below needs the same string without
+    // the ":graphics" prefix, or it can never be valid JSON.
+    const jsonPart = match.includes(":graphics")
+      ? match.substring(match.indexOf("{"))
+      : match
+
     try {
       // First try parsing as regular JSON
-      // Extract just the JSON part if it's a debug line
-      const jsonPart = match.includes(":graphics")
-        ? match.substring(match.indexOf("{"))
-        : match
-
       const parsed = JSON.parse(jsonPart)
 
       // Wrap non-graphics objects in a graphics wrapper
@@ -37,7 +39,7 @@ export function getGraphicsObjectsFromLogString(
         // If that fails, fix JSON formatting issues:
         // 1. Add quotes around unquoted keys
         // 2. Handle potential trailing commas
-        const fixed = match
+        const fixed = jsonPart
           .replace(/(\b\w+)(?=\s*:)/g, '"$1"') // Quote unquoted keys more precisely
           .replace(/,(\s*[}\]])/g, "$1") // Remove trailing commas
           .replace(/:\s*'([^']*)'/g, ':"$1"') // Convert single quotes to double quotes
