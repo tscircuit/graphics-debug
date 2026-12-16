@@ -80,4 +80,16 @@ describe("getGraphicsObjectsFromLogString", () => {
 
     expect(getGraphicsObjectsFromLogString(logString)).toEqual(expected)
   })
+  test("should parse relaxed JSON after the :graphics marker", () => {
+    const logString =
+      ':graphics { points: [{x: 0, y: 0, label: "hello world" }], title: "test graphic" } }'
+    const expected: GraphicsObject[] = [
+      {
+        points: [{ x: 0, y: 0, label: "hello world" }],
+        title: "test graphic",
+      },
+    ]
+
+    expect(getGraphicsObjectsFromLogString(logString)).toEqual(expected)
+  })
 })
